@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronograma e Progresso - Ciência da Computação</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #818cf8;
+        }
+
+        header p {
+            color: var(--text-muted);
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Dashboard / Disciplinas */
+        .grid-subjects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .card .code {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--border-color);
+            border-radius: 999px;
+            height: 10px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .card-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+
+        .btn-count {
+            background-color: var(--border-color);
+            color: var(--text-color);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-count:hover {
+            background-color: var(--primary);
+        }
+
+        /* Cronograma Diário */
+        .schedule-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .day-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .day-card h3 {
+            color: #818cf8;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .task-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .task-item label {
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .task-item input[type="checkbox"]:checked + label {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Ciência da Computação - Acompanhamento</h1>
+            <p>Gerencie suas disciplinas e cronograma diário de estudos</p>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('dashboard')">Painel de Disciplinas</button>
+            <button class="tab-btn" onclick="switchTab('schedule')">Cronograma Diário</button>
+        </div>
+
+        <!-- ABA 1: PAINEL DE DISCIPLINAS -->
+        <div id="dashboard" class="tab-content active">
+            <div class="grid-subjects" id="subjects-grid">
+                <!-- Preenchido via JavaScript -->
+            </div>
+        </div>
+
+        <!-- ABA 2: CRONOGRAMA DIÁRIO -->
+        <div id="schedule" class="tab-content">
+            <div class="schedule-container">
+                <div class="day-card">
+                    <h3>Segunda-feira</h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t1" onchange="saveSchedule()">
+                            <label for="t1">Fundamentos de Redes de Computadores: Revisar módulo inicial (1 aula)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t2" onchange="saveSchedule()">
+                            <label for="t2">Introdução à Programação em C: Praticar sintaxe básica e variáveis</label>
+                        </li>
+                    </ul>
+                </div>
+                <div class="day-card">
+                    <h3>Terça-feira</h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t3" onchange="saveSchedule()">
+                            <label for="t3">Introdução à Segurança da Informação: Estudar conceitos de CIA (Confidencialidade, Integridade, Disponibilidade)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t4" onchange="saveSchedule()">
+                            <label for="t4">Matemática e Lógica: Resolver exercícios de tabelas verdade</label>
+                        </li>
+                    </ul>
+                </div>
+                <div class="day-card">
+                    <h3>Quarta-feira</h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t5" onchange="saveSchedule()">
+                            <label for="t5">Computação em Nuvem: Compreender modelos de serviço (IaaS, PaaS, SaaS)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t6" onchange="saveSchedule()">
+                            <label for="t6">Labvida em Ciência da Computação 1: Acompanhar conteúdo prático</label>
+                        </li>
+                    </ul>
+                </div>
+                <div class="day-card">
+                    <h3>Quinta-feira</h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t7" onchange="saveSchedule()">
+                            <label for="t7">Introdução à Programação em C: Praticar estruturas condicionais (if/else, switch)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t8" onchange="saveSchedule()">
+                            <label for="t8">Fundamentos de Redes: Estudar modelo OSI e camadas</label>
+                        </li>
+                    </ul>
+                </div>
+                <div class="day-card">
+                    <h3>Sexta-feira</h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t9" onchange="saveSchedule()">
+                            <label for="t9">Introdução à Segurança da Informação: Criptografia básica e senhas</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t10" onchange="saveSchedule()">
+                            <label for="t10">Matemática e Lógica: Lógica proposicional e equivalências</label>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados iniciais das disciplinas baseados no seu print
+        const initialSubjects = [
+            { id: 'redes', name: 'Fundamentos de Redes de Computadores', code: 'ARA1685', completed: 0, total: 8 },
+            { id: 'c_prog', name: 'Introdução à Programação Estruturada em C', code: 'ARA1725', completed: 1, total: 7 },
+            { id: 'seguranca', name: 'Introdução à Segurança da Informação', code: 'ARA1727', completed: 3, total: 8 },
+            { id: 'matematica', name: 'Matemática e Lógica', code: 'ARA1754', completed: 0, total: 9 },
+            { id: 'nuvem', name: 'Computação em Nuvem', code: 'ARA2281', completed: 0, total: 8 },
+            { id: 'labvida', name: 'Labvida em Ciência da Computação 1', code: 'Sem Código', completed: 0, total: 4 }
+        ];
+
+        let subjects = JSON.parse(localStorage.getItem('cc_subjects')) || initialSubjects;
+
+        function renderSubjects() {
+            const grid = document.getElementById('subjects-grid');
+            grid.innerHTML = '';
+
+            subjects.forEach(sub => {
+                const percent = Math.round((sub.completed / sub.total) * 100);
+                
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <h3>${sub.name}</h3>
+                    <span class="code">${sub.code}</span>
+                    <div class="progress-info">
+                        <span>${sub.completed} de ${sub.total} conteúdos</span>
+                        <span>${percent}%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: ${percent}%"></div>
+                    </div>
+                    <div class="card-controls">
+                        <span style="font-size: 0.9rem; color: var(--text-muted);">Ajustar concluídos:</span>
+                        <div>
+                            <button class="btn-count" onclick="updateProgress('${sub.id}', -1)">-</button>
+                            <button class="btn-count" onclick="updateProgress('${sub.id}', 1)">+</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function updateProgress(id, change) {
+            const sub = subjects.find(s => s.id === id);
+            if (!sub) return;
+
+            sub.completed += change;
+            if (sub.completed > sub.total) sub.completed = sub.total;
+            if (sub.completed < 0) sub.completed = 0;
+
+            localStorage.setItem('cc_subjects', JSON.stringify(subjects));
+            renderSubjects();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function saveSchedule() {
+            const checkboxes = document.querySelectorAll('.task-item input[type="checkbox"]');
+            const state = {};
+            checkboxes.forEach((cb, index) => {
+                state['t' + (index + 1)] = cb.checked;
+            });
+            localStorage.setItem('cc_schedule', JSON.stringify(state));
+        }
+
+        function loadSchedule() {
+            const savedState = JSON.parse(localStorage.getItem('cc_schedule'));
+            if (!savedState) return;
+
+            Object.keys(savedState).forEach(key => {
+                const cb = document.getElementById(key);
+                if (cb) {
+                    cb.checked = savedState[key];
+                }
+            });
+        }
+
+        // Inicialização
+        window.onload = function() {
+            renderSubjects();
+            loadSchedule();
+        };
+    </script>
+</body>
+</html>
