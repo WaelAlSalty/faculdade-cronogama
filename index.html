@@ -13,6 +13,8 @@
             --text-muted: #94a3b8;
             --border-color: #334155;
             --success: #10b981;
+            --live-badge: #ef4444;
+            --solo-badge: #3b82f6;
         }
 
         * {
@@ -80,7 +82,7 @@
             display: block;
         }
 
-        /* Disciplinas / Painel */
+        /* Painel de Disciplinas */
         .grid-subjects {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -179,6 +181,24 @@
             align-items: center;
         }
 
+        .badge-live {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-solo {
+            background-color: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
         .day-badge {
             font-size: 0.75rem;
             background: rgba(255, 255, 255, 0.05);
@@ -230,13 +250,13 @@
 
     <div class="container">
         <header>
-            <h1>Ciência da Computação - Cronograma Semanal</h1>
-            <p>Acompanhe suas disciplinas e tarefas diárias (segunda a domingo)</p>
+            <h1>Ciência da Computação - Rotina Diária</h1>
+            <p>Acompanhe suas duplas de matérias diárias e progresso geral</p>
         </header>
 
         <div class="nav-tabs">
             <button class="tab-btn active" onclick="switchTab('dashboard')">Painel de Disciplinas</button>
-            <button class="tab-btn" onclick="switchTab('schedule')">Cronograma Semanal (7 Dias)</button>
+            <button class="tab-btn" onclick="switchTab('schedule')">Cronograma Semanal</button>
         </div>
 
         <!-- ABA 1: PAINEL DE DISCIPLINAS -->
@@ -252,77 +272,101 @@
                 
                 <!-- Segunda -->
                 <div class="day-card">
-                    <h3>Segunda-feira <span class="day-badge">Dia 1</span></h3>
+                    <h3>Segunda-feira <span class="badge-live">Aula Ao Vivo: Programação</span></h3>
                     <ul class="task-list">
                         <li class="task-item">
-                            <input type="checkbox" id="t_seg" onchange="saveSchedule()">
-                            <label for="t_seg">Fundamentos de Redes de Computadores (ARA1685)</label>
+                            <input type="checkbox" id="t_seg1" onchange="saveSchedule()">
+                            <label for="t_seg1">Estudar/Pré-estudo: Introdução à Programação de Computadores (ARA1725)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_seg2" onchange="saveSchedule()">
+                            <label for="t_seg2">Assistir Aula Ao Vivo: Introdução à Programação de Computadores (ARA1725)</label>
                         </li>
                     </ul>
                 </div>
 
                 <!-- Terça -->
                 <div class="day-card">
-                    <h3>Terça-feira <span class="day-badge">Dia 2</span></h3>
+                    <h3>Terça-feira <span class="badge-solo">Estudo Sozinho</span></h3>
                     <ul class="task-list">
                         <li class="task-item">
-                            <input type="checkbox" id="t_ter" onchange="saveSchedule()">
-                            <label for="t_ter">Matemática e Lógica (ARA1754)</label>
+                            <input type="checkbox" id="t_ter1" onchange="saveSchedule()">
+                            <label for="t_ter1">Estudar Matéria 1 do dia: Introdução à Programação de Computadores (ARA1725)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_ter2" onchange="saveSchedule()">
+                            <label for="t_ter2">Estudar Matéria 2 do dia: Fundamentos de Redes de Computadores (ARA1685 - Sozinho)</label>
                         </li>
                     </ul>
                 </div>
 
                 <!-- Quarta -->
                 <div class="day-card">
-                    <h3>Quarta-feira <span class="day-badge">Dia 3</span></h3>
+                    <h3>Quarta-feira <span class="badge-live">Aula Ao Vivo: Matemática</span></h3>
                     <ul class="task-list">
                         <li class="task-item">
-                            <input type="checkbox" id="t_qua" onchange="saveSchedule()">
-                            <label for="t_qua">Computação em Nuvem (ARA2281)</label>
+                            <input type="checkbox" id="t_qua1" onchange="saveSchedule()">
+                            <label for="t_qua1">Estudar/Pré-estudo: Matemática e Lógica (ARA1754)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_qua2" onchange="saveSchedule()">
+                            <label for="t_qua2">Assistir Aula Ao Vivo: Matemática e Lógica (ARA1754)</label>
                         </li>
                     </ul>
                 </div>
 
                 <!-- Quinta -->
                 <div class="day-card">
-                    <h3>Quinta-feira <span class="day-badge">Dia 4</span></h3>
+                    <h3>Quinta-feira <span class="badge-live">Aula Ao Vivo: Segurança</span></h3>
                     <ul class="task-list">
                         <li class="task-item">
-                            <input type="checkbox" id="t_qui" onchange="saveSchedule()">
-                            <label for="t_qui">Labvida em Ciência da Computação 1</label>
+                            <input type="checkbox" id="t_qui1" onchange="saveSchedule()">
+                            <label for="t_qui1">Estudar Matéria 1 do dia: Matemática e Lógica (ARA1754)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_qui2" onchange="saveSchedule()">
+                            <label for="t_qui2">Assistir Aula Ao Vivo: Introdução à Segurança da Informação (ARA1727)</label>
                         </li>
                     </ul>
                 </div>
 
                 <!-- Sexta -->
                 <div class="day-card">
-                    <h3>Sexta-feira <span class="day-badge">Dia 5</span></h3>
+                    <h3>Sexta-feira <span class="badge-live">Aula Ao Vivo: Nuvem</span></h3>
                     <ul class="task-list">
                         <li class="task-item">
-                            <input type="checkbox" id="t_sex" onchange="saveSchedule()">
-                            <label for="t_sex">Segurança da Informação (ARA1727)</label>
+                            <input type="checkbox" id="t_sex1" onchange="saveSchedule()">
+                            <label for="t_sex1">Estudar Matéria 1 do dia: Introdução à Segurança da Informação (ARA1727)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_sex2" onchange="saveSchedule()">
+                            <label for="t_sex2">Assistir Aula Ao Vivo: Computação em Nuvem (ARA2281)</label>
                         </li>
                     </ul>
                 </div>
 
                 <!-- Sábado -->
                 <div class="day-card">
-                    <h3>Sábado <span class="day-badge">Dia 6</span></h3>
+                    <h3>Sábado <span class="badge-solo">Estudo Sozinho</span></h3>
                     <ul class="task-list">
                         <li class="task-item">
-                            <input type="checkbox" id="t_sab" onchange="saveSchedule()">
-                            <label for="t_sab">Introdução à Programação Estruturada em C (ARA1725)</label>
+                            <input type="checkbox" id="t_sab1" onchange="saveSchedule()">
+                            <label for="t_sab1">Estudar Matéria 1 do dia: Computação em Nuvem (ARA2281)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_sab2" onchange="saveSchedule()">
+                            <label for="t_sab2">Estudar Matéria 2 do dia: Labvida em Ciência da Computação 1 (Sozinho)</label>
                         </li>
                     </ul>
                 </div>
 
-                <!-- Domingo (Dinamico - Menor Porcentagem) -->
+                <!-- Domingo -->
                 <div class="day-card highlight-sunday">
-                    <h3>Domingo <span class="day-badge">Foco: Menor %</span></h3>
+                    <h3>Domingo <span class="day-badge">Foco na Menor %</span></h3>
                     <ul class="task-list">
                         <li class="task-item">
-                            <input type="checkbox" id="t_dom" onchange="saveSchedule()">
-                            <label id="sunday-label" for="t_dom">Carregando matéria com menor porcentagem...</label>
+                            <input type="checkbox" id="t_dom1" onchange="saveSchedule()">
+                            <label id="sunday-label" for="t_dom1">Carregando matéria com menor progresso...</label>
                         </li>
                     </ul>
                 </div>
@@ -334,7 +378,7 @@
     <script>
         const initialSubjects = [
             { id: 'redes', name: 'Fundamentos de Redes de Computadores', code: 'ARA1685', completed: 0, total: 8 },
-            { id: 'c_prog', name: 'Introdução à Programação Estruturada em C', code: 'ARA1725', completed: 1, total: 7 },
+            { id: 'c_prog', name: 'Introdução à Programação de Computadores', code: 'ARA1725', completed: 1, total: 7 },
             { id: 'seguranca', name: 'Introdução à Segurança da Informação', code: 'ARA1727', completed: 3, total: 8 },
             { id: 'matematica', name: 'Matemática e Lógica', code: 'ARA1754', completed: 0, total: 9 },
             { id: 'nuvem', name: 'Computação em Nuvem', code: 'ARA2281', completed: 0, total: 8 },
@@ -389,7 +433,6 @@
         }
 
         function updateSundayTask() {
-            // Encontra a matéria com menor porcentagem concluída
             let lowest = subjects[0];
             let lowestPercent = (lowest.completed / lowest.total);
 
@@ -417,17 +460,17 @@
         }
 
         function saveSchedule() {
-            const keys = ['t_seg', 't_ter', 't_qua', 't_qui', 't_sex', 't_sab', 't_dom'];
+            const keys = ['t_seg1', 't_seg2', 't_ter1', 't_ter2', 't_qua1', 't_qua2', 't_qui1', 't_qui2', 't_sex1', 't_sex2', 't_sab1', 't_sab2', 't_dom1'];
             const state = {};
             keys.forEach(k => {
                 const el = document.getElementById(k);
                 if (el) state[k] = el.checked;
             });
-            localStorage.setItem('cc_schedule_7days', JSON.stringify(state));
+            localStorage.setItem('cc_schedule_v3', JSON.stringify(state));
         }
 
         function loadSchedule() {
-            const savedState = JSON.parse(localStorage.getItem('cc_schedule_7days'));
+            const savedState = JSON.parse(localStorage.getItem('cc_schedule_v3'));
             if (!savedState) return;
 
             Object.keys(savedState).forEach(key => {
