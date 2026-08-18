@@ -3,86 +3,480 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cronograma de Estudos - Organizado</title>
+    <title>Cronograma e Progresso - Ciência da Computação</title>
     <style>
-        :root { --primary: #4f46e5; --bg-color: #0f172a; --card-bg: #1e293b; --text-color: #f8fafc; --text-muted: #94a3b8; --border-color: #334155; --live: #ef4444; --prep: #10b981; }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-color); padding: 2rem 1rem; }
-        .container { max-width: 800px; margin: 0 auto; }
-        .day-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
-        h3 { color: #818cf8; margin-bottom: 1rem; display: flex; justify-content: space-between; }
-        .badge { font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; }
-        .badge-live { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-        .badge-prep { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-        .task-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; }
-        input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+        :root {
+            --primary: #4f46e5;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --success: #10b981;
+            --live-badge: #ef4444;
+            --prep-badge: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #818cf8;
+        }
+
+        header p {
+            color: var(--text-muted);
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Painel de Disciplinas */
+        .grid-subjects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .card .code {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--border-color);
+            border-radius: 999px;
+            height: 10px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .card-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+
+        .btn-count {
+            background-color: var(--border-color);
+            color: var(--text-color);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-count:hover {
+            background-color: var(--primary);
+        }
+
+        /* Cronograma Semanal */
+        .schedule-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .day-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .day-card h3 {
+            color: #818cf8;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge-live {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-prep {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .task-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .task-item label {
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .task-item input[type="checkbox"]:checked + label {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .highlight-sunday {
+            border-color: var(--primary);
+        }
     </style>
 </head>
 <body>
+
     <div class="container">
-        <h1>Cronograma: Ciclo de Preparação</h1>
-        
-        <div id="schedule-container">
-            <!-- Segunda: Aula de Prog. + Prep. de Redes -->
-            <div class="day-card">
-                <h3>Segunda-feira <span class="badge badge-live">Aula: Programação</span></h3>
-                <div class="task-item"><input type="checkbox" id="seg1"><label>Aula Ao Vivo: Introdução à Programação (ARA1725)</label></div>
-                <div class="task-item"><input type="checkbox" id="seg2"><label>Preparação: Fundamentos de Redes de Computadores (ARA1685)</label></div>
-            </div>
+        <header>
+            <h1>Ciência da Computação - Rotina e Progresso</h1>
+            <p>Acompanhe suas disciplinas, porcentagens e o ciclo diário de estudos</p>
+        </header>
 
-            <!-- Terça: Redes + Prep. de Matemática -->
-            <div class="day-card">
-                <h3>Terça-feira <span class="badge badge-prep">Estudo Sozinho</span></h3>
-                <div class="task-item"><input type="checkbox" id="ter1"><label>Estudar: Fundamentos de Redes de Computadores (ARA1685)</label></div>
-                <div class="task-item"><input type="checkbox" id="ter2"><label>Preparação: Matemática e Lógica (ARA1754)</label></div>
-            </div>
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('dashboard')">Painel de Disciplinas</button>
+            <button class="tab-btn" onclick="switchTab('schedule')">Cronograma Semanal</button>
+        </div>
 
-            <!-- Quarta: Aula de Mat. + Prep. de Segurança -->
-            <div class="day-card">
-                <h3>Quarta-feira <span class="badge badge-live">Aula: Matemática</span></h3>
-                <div class="task-item"><input type="checkbox" id="qua1"><label>Aula Ao Vivo: Matemática e Lógica (ARA1754)</label></div>
-                <div class="task-item"><input type="checkbox" id="qua2"><label>Preparação: Segurança da Informação (ARA1727)</label></div>
+        <!-- ABA 1: PAINEL DE DISCIPLINAS -->
+        <div id="dashboard" class="tab-content active">
+            <div class="grid-subjects" id="subjects-grid">
+                <!-- Preenchido via JavaScript -->
             </div>
+        </div>
 
-            <!-- Quinta: Aula de Segurança + Prep. de Nuvem -->
-            <div class="day-card">
-                <h3>Quinta-feira <span class="badge badge-live">Aula: Segurança</span></h3>
-                <div class="task-item"><input type="checkbox" id="qui1"><label>Aula Ao Vivo: Introdução à Segurança da Informação (ARA1727)</label></div>
-                <div class="task-item"><input type="checkbox" id="qui2"><label>Preparação: Computação em Nuvem (ARA2281)</label></div>
-            </div>
+        <!-- ABA 2: CRONOGRAMA SEMANAL -->
+        <div id="schedule" class="tab-content">
+            <div class="schedule-container">
+                
+                <!-- Segunda -->
+                <div class="day-card">
+                    <h3>Segunda-feira <span class="badge-live">Aula: Programação</span></h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t_seg1" onchange="saveSchedule()">
+                            <label for="t_seg1">Aula Ao Vivo: Introdução à Programação de Computadores (ARA1725)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_seg2" onchange="saveSchedule()">
+                            <label for="t_seg2">Preparação (amanhã): Fundamentos de Redes de Computadores (ARA1685)</label>
+                        </li>
+                    </ul>
+                </div>
 
-            <!-- Sexta: Aula de Nuvem + Prep. de Labvida -->
-            <div class="day-card">
-                <h3>Sexta-feira <span class="badge badge-live">Aula: Nuvem</span></h3>
-                <div class="task-item"><input type="checkbox" id="sex1"><label>Aula Ao Vivo: Computação em Nuvem (ARA2281)</label></div>
-                <div class="task-item"><input type="checkbox" id="sex2"><label>Preparação: Labvida em Ciência da Computação 1</label></div>
-            </div>
+                <!-- Terça -->
+                <div class="day-card">
+                    <h3>Terça-feira <span class="badge-prep">Estudo Sozinho</span></h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t_ter1" onchange="saveSchedule()">
+                            <label for="t_ter1">Estudar: Fundamentos de Redes de Computadores (ARA1685)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_ter2" onchange="saveSchedule()">
+                            <label for="t_ter2">Preparação (amanhã): Matemática e Lógica (ARA1754)</label>
+                        </li>
+                    </ul>
+                </div>
 
-            <!-- Sábado: Labvida + Revisão Geral -->
-            <div class="day-card">
-                <h3>Sábado <span class="badge badge-prep">Estudo Sozinho</span></h3>
-                <div class="task-item"><input type="checkbox" id="sab1"><label>Estudar: Labvida em Ciência da Computação 1</label></div>
-                <div class="task-item"><input type="checkbox" id="sab2"><label>Revisão Semanal de Programação (ARA1725)</label></div>
-            </div>
+                <!-- Quarta -->
+                <div class="day-card">
+                    <h3>Quarta-feira <span class="badge-live">Aula: Matemática</span></h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t_qua1" onchange="saveSchedule()">
+                            <label for="t_qua1">Aula Ao Vivo: Matemática e Lógica (ARA1754)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_qua2" onchange="saveSchedule()">
+                            <label for="t_qua2">Preparação (amanhã): Segurança da Informação (ARA1727)</label>
+                        </li>
+                    </ul>
+                </div>
 
-            <!-- Domingo: Menor Porcentagem -->
-            <div class="day-card" style="border: 2px solid var(--primary);">
-                <h3>Domingo <span class="badge badge-prep">Foco: Menor Progresso</span></h3>
-                <div class="task-item"><input type="checkbox" id="dom1"><label id="sunday-label">Carregando...</label></div>
+                <!-- Quinta -->
+                <div class="day-card">
+                    <h3>Quinta-feira <span class="badge-live">Aula: Segurança</span></h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t_qui1" onchange="saveSchedule()">
+                            <label for="t_qui1">Aula Ao Vivo: Introdução à Segurança da Informação (ARA1727)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_qui2" onchange="saveSchedule()">
+                            <label for="t_qui2">Preparação (amanhã): Computação em Nuvem (ARA2281)</label>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Sexta -->
+                <div class="day-card">
+                    <h3>Sexta-feira <span class="badge-live">Aula: Nuvem</span></h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t_sex1" onchange="saveSchedule()">
+                            <label for="t_sex1">Aula Ao Vivo: Computação em Nuvem (ARA2281)</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_sex2" onchange="saveSchedule()">
+                            <label for="t_sex2">Preparação (sábado): Labvida em Ciência da Computação 1</label>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Sábado -->
+                <div class="day-card">
+                    <h3>Sábado <span class="badge-prep">Estudo Sozinho</span></h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t_sab1" onchange="saveSchedule()">
+                            <label for="t_sab1">Estudar: Labvida em Ciência da Computação 1</label>
+                        </li>
+                        <li class="task-item">
+                            <input type="checkbox" id="t_sab2" onchange="saveSchedule()">
+                            <label for="t_sab2">Revisão Semanal / Prática geral</label>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Domingo -->
+                <div class="day-card highlight-sunday">
+                    <h3>Domingo <span class="badge-prep">Foco na Menor %</span></h3>
+                    <ul class="task-list">
+                        <li class="task-item">
+                            <input type="checkbox" id="t_dom1" onchange="saveSchedule()">
+                            <label id="sunday-label" for="t_dom1">Carregando matéria com menor progresso...</label>
+                        </li>
+                    </ul>
+                </div>
+
             </div>
         </div>
     </div>
 
     <script>
-        // Lógica de salvamento e atualização simplificada
-        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-        checkboxes.forEach(cb => {
-            cb.checked = localStorage.getItem(cb.id) === 'true';
-            cb.onchange = () => localStorage.setItem(cb.id, cb.checked);
-        });
+        const initialSubjects = [
+            { id: 'redes', name: 'Fundamentos de Redes de Computadores', code: 'ARA1685', completed: 0, total: 8 },
+            { id: 'c_prog', name: 'Introdução à Programação de Computadores', code: 'ARA1725', completed: 1, total: 7 },
+            { id: 'seguranca', name: 'Introdução à Segurança da Informação', code: 'ARA1727', completed: 3, total: 8 },
+            { id: 'matematica', name: 'Matemática e Lógica', code: 'ARA1754', completed: 0, total: 9 },
+            { id: 'nuvem', name: 'Computação em Nuvem', code: 'ARA2281', completed: 0, total: 8 },
+            { id: 'labvida', name: 'Labvida em Ciência da Computação 1', code: 'Sem Código', completed: 0, total: 4 }
+        ];
 
-        // Simulação simples de foco no domingo (pode ser conectado ao seu sistema anterior)
-        document.getElementById('sunday-label').textContent = "Foco total na matéria com a menor % de conclusão no seu painel.";
+        let subjects = JSON.parse(localStorage.getItem('cc_subjects')) || initialSubjects;
+
+        function renderSubjects() {
+            const grid = document.getElementById('subjects-grid');
+            grid.innerHTML = '';
+
+            subjects.forEach(sub => {
+                const percent = Math.round((sub.completed / sub.total) * 100);
+                
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <h3>${sub.name}</h3>
+                    <span class="code">${sub.code}</span>
+                    <div class="progress-info">
+                        <span>${sub.completed} de ${sub.total} conteúdos</span>
+                        <span>${percent}%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: ${percent}%"></div>
+                    </div>
+                    <div class="card-controls">
+                        <span style="font-size: 0.9rem; color: var(--text-muted);">Ajustar concluídos:</span>
+                        <div>
+                            <button class="btn-count" onclick="updateProgress('${sub.id}', -1)">-</button>
+                            <button class="btn-count" onclick="updateProgress('${sub.id}', 1)">+</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            updateSundayTask();
+        }
+
+        function updateProgress(id, change) {
+            const sub = subjects.find(s => s.id === id);
+            if (!sub) return;
+
+            sub.completed += change;
+            if (sub.completed > sub.total) sub.completed = sub.total;
+            if (sub.completed < 0) sub.completed = 0;
+
+            localStorage.setItem('cc_subjects', JSON.stringify(subjects));
+            renderSubjects();
+        }
+
+        function updateSundayTask() {
+            let lowest = subjects[0];
+            let lowestPercent = (lowest.completed / lowest.total);
+
+            subjects.forEach(sub => {
+                const p = sub.completed / sub.total;
+                if (p < lowestPercent) {
+                    lowestPercent = p;
+                    lowest = sub;
+                }
+            });
+
+            const sundayLabel = document.getElementById('sunday-label');
+            if (sundayLabel) {
+                const percentVal = Math.round(lowestPercent * 100);
+                sundayLabel.textContent = `Foco na matéria com menor progresso: ${lowest.name} (${percentVal}% concluído - ${lowest.completed}/${lowest.total})`;
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function saveSchedule() {
+            const keys = ['t_seg1', 't_seg2', 't_ter1', 't_ter2', 't_qua1', 't_qua2', 't_qui1', 't_qui2', 't_sex1', 't_sex2', 't_sab1', 't_sab2', 't_dom1'];
+            const state = {};
+            keys.forEach(k => {
+                const el = document.getElementById(k);
+                if (el) state[k] = el.checked;
+            });
+            localStorage.setItem('cc_schedule_v4', JSON.stringify(state));
+        }
+
+        function loadSchedule() {
+            const savedState = JSON.parse(localStorage.getItem('cc_schedule_v4'));
+            if (!savedState) return;
+
+            Object.keys(savedState).forEach(key => {
+                const cb = document.getElementById(key);
+                if (cb) {
+                    cb.checked = savedState[key];
+                }
+            });
+        }
+
+        window.onload = function() {
+            renderSubjects();
+            loadSchedule();
+        };
     </script>
 </body>
 </html>
