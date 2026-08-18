@@ -14,8 +14,7 @@
             --text-muted: #94a3b8;
             --border-color: #334155;
             --success: #10b981;
-            --live-badge: #ef4444;
-            --prep-badge: #10b981;
+            --danger: #ef4444;
         }
 
         * {
@@ -39,7 +38,7 @@
 
         header {
             text-align: center;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
         }
 
         header h1 {
@@ -50,6 +49,50 @@
 
         header p {
             color: var(--text-muted);
+        }
+
+        /* Barra de Backup de Segurança */
+        .backup-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .btn-backup {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: opacity 0.2s;
+        }
+
+        .btn-backup:hover {
+            opacity: 0.9;
+        }
+
+        .btn-restore {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: opacity 0.2s;
+        }
+
+        .btn-restore:hover {
+            opacity: 0.9;
         }
 
         .nav-tabs {
@@ -275,9 +318,16 @@
 
     <div class="container">
         <header>
-            <h1>Ciência da Computação - Rotina e Progresso</h1>
-            <p>Controle de porcentagem precisa (1% a 1%) e cronograma semanal inteligente</p>
+            <h1>Ciência da Computação - Rotina Segura</h1>
+            <p>Seus dados salvos automaticamente e com opção de backup eterno</p>
         </header>
+
+        <!-- BARRA DE SEGURANÇA DE DADOS (BACKUP) -->
+        <div class="backup-bar">
+            <button class="btn-backup" onclick="exportBackup()">💾 Salvar Backup no PC (Para Sempre)</button>
+            <button class="btn-restore" onclick="triggerImport()">📂 Carregar Backup do PC</button>
+            <input type="file" id="import-file" style="display: none" accept=".json" onchange="importBackup(event)">
+        </div>
 
         <div class="nav-tabs">
             <button class="tab-btn active" onclick="switchTab('dashboard')">Painel de Disciplinas</button>
@@ -410,14 +460,13 @@
             { id: 'labvida', name: 'Labvida em Ciência da Computação 1', code: 'Sem Código', progress: 0, total: 4 }
         ];
 
-        let subjects = JSON.parse(localStorage.getItem('cc_subjects_v5')) || initialSubjects;
+        let subjects = JSON.parse(localStorage.getItem('cc_subjects_v6')) || initialSubjects;
 
         function renderSubjects() {
             const grid = document.getElementById('subjects-grid');
             grid.innerHTML = '';
 
             subjects.forEach(sub => {
-                // Garante que o progresso fique entre 0 e 100
                 let p = Math.max(0, Math.min(100, sub.progress));
                 
                 const card = document.createElement('div');
@@ -470,7 +519,7 @@
         }
 
         function saveAndRender() {
-            localStorage.setItem('cc_subjects_v5', JSON.stringify(subjects));
+            localStorage.setItem('cc_subjects_v6', JSON.stringify(subjects));
             renderSubjects();
         }
 
@@ -506,11 +555,11 @@
                 const el = document.getElementById(k);
                 if (el) state[k] = el.checked;
             });
-            localStorage.setItem('cc_schedule_v5', JSON.stringify(state));
+            localStorage.setItem('cc_schedule_v6', JSON.stringify(state));
         }
 
         function loadSchedule() {
-            const savedState = JSON.parse(localStorage.getItem('cc_schedule_v5'));
+            const savedState = JSON.parse(localStorage.getItem('cc_schedule_v6'));
             if (!savedState) return;
 
             Object.keys(savedState).forEach(key => {
@@ -519,6 +568,50 @@
                     cb.checked = savedState[key];
                 }
             });
+        }
+
+        // FUNÇÕES DE BACKUP ETERNO (EXPORTAR E IMPORTAR ARQUIVO)
+        function exportBackup() {
+            const data = {
+                subjects: subjects,
+                schedule: JSON.parse(localStorage.getItem('cc_schedule_v6')) || {}
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "backup_estudos_cc.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function triggerImport() {
+            document.getElementById('import-file').click();
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const content = JSON.parse(e.target.result);
+                    if (content.subjects && content.schedule) {
+                        subjects = content.subjects;
+                        localStorage.setItem('cc_subjects_v6', JSON.stringify(subjects));
+                        localStorage.setItem('cc_schedule_v6', JSON.stringify(content.schedule));
+                        renderSubjects();
+                        loadSchedule();
+                        alert('Backup carregado com sucesso! Seus dados foram restaurados.');
+                    } else {
+                        alert('O arquivo selecionado não é um backup válido.');
+                    }
+                } catch (err) {
+                    alert('Erro ao ler o arquivo de backup.');
+                }
+            };
+            reader.readAsText(file);
         }
 
         window.onload = function() {
