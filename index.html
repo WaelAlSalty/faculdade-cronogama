@@ -7,6 +7,7 @@
     <style>
         :root {
             --primary: #4f46e5;
+            --primary-hover: #4338ca;
             --bg-color: #0f172a;
             --card-bg: #1e293b;
             --text-color: #f8fafc;
@@ -131,29 +132,61 @@
             height: 100%;
             background-color: var(--primary);
             width: 0%;
-            transition: width 0.4s ease;
+            transition: width 0.3s ease;
         }
 
         .card-controls {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
+            flex-direction: column;
+            gap: 0.75rem;
             margin-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
         }
 
-        .btn-count {
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .input-percent {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.4rem;
+            border-radius: 6px;
+            width: 70px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 0.4rem;
+            justify-content: space-between;
+        }
+
+        .btn-adjust {
             background-color: var(--border-color);
             color: var(--text-color);
             border: none;
-            width: 32px;
-            height: 32px;
+            padding: 0.3rem 0.6rem;
             border-radius: 6px;
-            font-weight: bold;
+            font-size: 0.8rem;
+            font-weight: 600;
             cursor: pointer;
+            flex: 1;
             transition: background 0.2s;
         }
 
-        .btn-count:hover {
+        .btn-adjust:hover {
             background-color: var(--primary);
         }
 
@@ -243,7 +276,7 @@
     <div class="container">
         <header>
             <h1>Ciência da Computação - Rotina e Progresso</h1>
-            <p>Acompanhe suas disciplinas, porcentagens e o ciclo diário de estudos</p>
+            <p>Controle de porcentagem precisa (1% a 1%) e cronograma semanal inteligente</p>
         </header>
 
         <div class="nav-tabs">
@@ -369,22 +402,23 @@
 
     <script>
         const initialSubjects = [
-            { id: 'redes', name: 'Fundamentos de Redes de Computadores', code: 'ARA1685', completed: 0, total: 8 },
-            { id: 'c_prog', name: 'Introdução à Programação de Computadores', code: 'ARA1725', completed: 1, total: 7 },
-            { id: 'seguranca', name: 'Introdução à Segurança da Informação', code: 'ARA1727', completed: 3, total: 8 },
-            { id: 'matematica', name: 'Matemática e Lógica', code: 'ARA1754', completed: 0, total: 9 },
-            { id: 'nuvem', name: 'Computação em Nuvem', code: 'ARA2281', completed: 0, total: 8 },
-            { id: 'labvida', name: 'Labvida em Ciência da Computação 1', code: 'Sem Código', completed: 0, total: 4 }
+            { id: 'redes', name: 'Fundamentos de Redes de Computadores', code: 'ARA1685', progress: 0, total: 8 },
+            { id: 'c_prog', name: 'Introdução à Programação de Computadores', code: 'ARA1725', progress: 14, total: 7 },
+            { id: 'seguranca', name: 'Introdução à Segurança da Informação', code: 'ARA1727', progress: 37, total: 8 },
+            { id: 'matematica', name: 'Matemática e Lógica', code: 'ARA1754', progress: 0, total: 9 },
+            { id: 'nuvem', name: 'Computação em Nuvem', code: 'ARA2281', progress: 0, total: 8 },
+            { id: 'labvida', name: 'Labvida em Ciência da Computação 1', code: 'Sem Código', progress: 0, total: 4 }
         ];
 
-        let subjects = JSON.parse(localStorage.getItem('cc_subjects')) || initialSubjects;
+        let subjects = JSON.parse(localStorage.getItem('cc_subjects_v5')) || initialSubjects;
 
         function renderSubjects() {
             const grid = document.getElementById('subjects-grid');
             grid.innerHTML = '';
 
             subjects.forEach(sub => {
-                const percent = Math.round((sub.completed / sub.total) * 100);
+                // Garante que o progresso fique entre 0 e 100
+                let p = Math.max(0, Math.min(100, sub.progress));
                 
                 const card = document.createElement('div');
                 card.className = 'card';
@@ -392,17 +426,22 @@
                     <h3>${sub.name}</h3>
                     <span class="code">${sub.code}</span>
                     <div class="progress-info">
-                        <span>${sub.completed} de ${sub.total} conteúdos</span>
-                        <span>${percent}%</span>
+                        <span>Total de aulas: ${sub.total}</span>
+                        <span>${p}%</span>
                     </div>
                     <div class="progress-bar-container">
-                        <div class="progress-bar" style="width: ${percent}%"></div>
+                        <div class="progress-bar" style="width: ${p}%"></div>
                     </div>
                     <div class="card-controls">
-                        <span style="font-size: 0.9rem; color: var(--text-muted);">Ajustar concluídos:</span>
-                        <div>
-                            <button class="btn-count" onclick="updateProgress('${sub.id}', -1)">-</button>
-                            <button class="btn-count" onclick="updateProgress('${sub.id}', 1)">+</button>
+                        <div class="input-group">
+                            <label>Definir % exata:</label>
+                            <input type="number" min="0" max="100" class="input-percent" value="${p}" onchange="setExactProgress('${sub.id}', this.value)">
+                        </div>
+                        <div class="btn-row">
+                            <button class="btn-adjust" onclick="adjustProgress('${sub.id}', -5)">-5%</button>
+                            <button class="btn-adjust" onclick="adjustProgress('${sub.id}', -1)">-1%</button>
+                            <button class="btn-adjust" onclick="adjustProgress('${sub.id}', 1)">+1%</button>
+                            <button class="btn-adjust" onclick="adjustProgress('${sub.id}', 5)">+5%</button>
                         </div>
                     </div>
                 `;
@@ -412,34 +451,43 @@
             updateSundayTask();
         }
 
-        function updateProgress(id, change) {
+        function adjustProgress(id, amount) {
             const sub = subjects.find(s => s.id === id);
             if (!sub) return;
 
-            sub.completed += change;
-            if (sub.completed > sub.total) sub.completed = sub.total;
-            if (sub.completed < 0) sub.completed = 0;
+            sub.progress = Math.max(0, Math.min(100, sub.progress + amount));
+            saveAndRender();
+        }
 
-            localStorage.setItem('cc_subjects', JSON.stringify(subjects));
+        function setExactProgress(id, value) {
+            const sub = subjects.find(s => s.id === id);
+            if (!sub) return;
+
+            let val = parseInt(value);
+            if (isNaN(val)) val = 0;
+            sub.progress = Math.max(0, Math.min(100, val));
+            saveAndRender();
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('cc_subjects_v5', JSON.stringify(subjects));
             renderSubjects();
         }
 
         function updateSundayTask() {
             let lowest = subjects[0];
-            let lowestPercent = (lowest.completed / lowest.total);
+            let lowestVal = lowest.progress;
 
             subjects.forEach(sub => {
-                const p = sub.completed / sub.total;
-                if (p < lowestPercent) {
-                    lowestPercent = p;
+                if (sub.progress < lowestVal) {
+                    lowestVal = sub.progress;
                     lowest = sub;
                 }
             });
 
             const sundayLabel = document.getElementById('sunday-label');
             if (sundayLabel) {
-                const percentVal = Math.round(lowestPercent * 100);
-                sundayLabel.textContent = `Foco na matéria com menor progresso: ${lowest.name} (${percentVal}% concluído - ${lowest.completed}/${lowest.total})`;
+                sundayLabel.textContent = `Foco na matéria com menor progresso: ${lowest.name} (${lowest.progress}% concluído)`;
             }
         }
 
@@ -458,11 +506,11 @@
                 const el = document.getElementById(k);
                 if (el) state[k] = el.checked;
             });
-            localStorage.setItem('cc_schedule_v4', JSON.stringify(state));
+            localStorage.setItem('cc_schedule_v5', JSON.stringify(state));
         }
 
         function loadSchedule() {
-            const savedState = JSON.parse(localStorage.getItem('cc_schedule_v4'));
+            const savedState = JSON.parse(localStorage.getItem('cc_schedule_v5'));
             if (!savedState) return;
 
             Object.keys(savedState).forEach(key => {
